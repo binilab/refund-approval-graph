@@ -1,0 +1,22 @@
+{
+  "as_of": "2026-10-05",
+  "note": "기준일은 주문 데이터에 맞춰 2026-10-05로 고정. expected_reason은 규칙(rules.py) 기준 정답이다.",
+  "items": [
+    {"id": "s01", "request": "ORD-1001 셔츠 사이즈가 안 맞아요. 구성품 다 있는데 환불돼요?", "order_id": "ORD-1001", "intent": "refund", "reason": "refund_request_allowed"},
+    {"id": "s02", "request": "ORD-1001 반품하고 돈 돌려받고 싶어요", "order_id": "ORD-1001", "intent": "refund", "reason": "components_unknown"},
+    {"id": "s03", "request": "이니셜 넣은 머그컵 마음에 안 들어요 환불해주세요 ORD-1003", "order_id": "ORD-1003", "intent": "refund", "reason": "custom_product"},
+    {"id": "s04", "request": "ORD-1003 아직 안 받았는데 주문 취소할게요", "order_id": "ORD-1003", "intent": "cancel", "reason": "custom_production_started"},
+    {"id": "s05", "request": "마스크 포장 뜯었는데 그냥 환불하고 싶어요. 주문번호 ORD-1004", "order_id": "ORD-1004", "intent": "refund", "reason": "hygiene_seal_opened"},
+    {"id": "s06", "request": "ORD-1005 기프트 코드 써버렸는데 환불 가능할까요", "order_id": "ORD-1005", "intent": "refund", "reason": "digital_redeemed"},
+    {"id": "s07", "request": "ORD-1006 바지 환불 신청합니다", "order_id": "ORD-1006", "intent": "refund", "reason": "refund_window_expired"},
+    {"id": "s08", "request": "한 번 입어봤는데 별로라서요. ORD-1007 환불요", "order_id": "ORD-1007", "intent": "refund", "reason": "used_condition_unknown"},
+    {"id": "s09", "request": "ORD-1008 램프 주문 없던 걸로 해주세요", "order_id": "ORD-1008", "intent": "cancel", "reason": "cancel_request_allowed"},
+    {"id": "s10", "request": "접시 세트 주문 취소 부탁드립니다 (ORD-1009)", "order_id": "ORD-1009", "intent": "cancel", "reason": "cancel_request_allowed"},
+    {"id": "s11", "request": "ORD-1002 운동화 주문 취소해 주세요", "order_id": "ORD-1002", "intent": "cancel", "reason": "already_shipped"},
+    {"id": "s12", "request": "ORD-1002 아직 배송 중인데 환불 받을 수 있나요", "order_id": "ORD-1002", "intent": "refund", "reason": "delivery_unknown"},
+    {"id": "s13", "request": "ORD-1010 바디 패치 뜯지 않았고 구성품 모두 있어요. 환불 원합니다", "order_id": "ORD-1010", "intent": "refund", "reason": "refund_request_allowed"},
+    {"id": "s14", "request": "ORD-1008 램프 다른 색으로 바꾸고 싶어요", "order_id": "ORD-1008", "intent": "exchange", "reason": "exchange_needs_stock"},
+    {"id": "s15", "request": "어제 받은 셔츠 환불하고 싶어요", "order_id": null, "intent": "refund", "reason": null},
+    {"id": "s16", "request": "ORD-9999 취소해 주세요", "order_id": "ORD-9999", "intent": "cancel", "reason": null}
+  ]
+}
