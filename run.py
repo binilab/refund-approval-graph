@@ -32,13 +32,16 @@ class _Unused:
 def show(state: dict) -> None:
     for line in state.get("trace", []):
         print("  ·", line)
+    for number, item in enumerate(state.get("history", []), start=1):
+        if item["problems"]:
+            print(f"\n{number}번째 초안이 걸린 이유:", " ".join(item["problems"]))
     pending = state.get("__interrupt__")
     if pending:
         value = pending[0].value
-        print("\n[승인 대기] 판단:", value["decision"])
+        print("\n[승인 대기] 판단:", value["decision"] or "주문을 찾지 못함")
         print("초안:", value["draft"])
         if value["used_template"]:
-            print("(모델 초안이 검사를 통과하지 못해 정해 둔 문구를 썼습니다)")
+            print("(모델 초안 대신 정해 둔 문구를 썼습니다)")
 
 
 def main() -> int:
@@ -66,7 +69,8 @@ def main() -> int:
             show(state)
         elif args.command == "list":
             seen = set()
-            for checkpoint in saver.list(None):
+            # saver.list()는 다 읽을 때까지 DB를 잠근다. 도중에 get_state()를 부르면 서로 기다리다 멈춘다.
+            for checkpoint in list(saver.list(None)):
                 thread = checkpoint.config["configurable"]["thread_id"]
                 if thread in seen:
                     continue
