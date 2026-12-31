@@ -119,6 +119,21 @@ def test_check_draft_finds_problems():
 
 
 @pytest.mark.parametrize("request_text, expected", [
+    ("구성품은 있는데 사은품이 없어요", "components_missing"),
+    ("사은품은 없지만 구성품은 모두 있어요", "components_missing"),
+    ("구성품 다 있는데 사은품만 잃어버렸습니다", "components_missing"),
+    ("구성품이랑 사은품이 전부 없어졌어요", "components_missing"),
+    ("사은품을 분실했어요", "components_missing"),
+    ("구성품은 있어요. 사은품을 버렸어요", "components_missing"),
+    ("구성품은 없고 사은품만 있습니다", "components_missing"),
+    ("구성품이랑 사은품 모두 있어요", "refund_request_allowed"),
+    ("사은품과 구성품은 다 있습니다", "refund_request_allowed"),
+    ("구성품은 있고 사은품도 있어요. 흠집은 없어요", "refund_request_allowed"),
+    ("구성품은 있는데 사은품이 있는지 모르겠어요", "components_unknown"),
+    ("구성품은 있는데 사은품은 처음부터 없었어요", "components_unknown"),
+    ("구성품은 있는데 사은품도 필요한가요?", "components_unknown"),
+    ("사은품만 있어요", "components_unknown"),
+    ("구성품은 있고 사은품은 없어요. 사은품은 다시 찾았어요", "components_unknown"),
     ("구성품이 모두 없어졌는데 환불 가능해?", "components_missing"),
     ("구성품을 모두 잃어버렸어요", "components_missing"),
     ("구성품이 다 있지는 않아요", "components_missing"),
@@ -191,3 +206,12 @@ def test_misleading_drafts_never_reach_review():
     review = state["__interrupt__"][0].value
     assert review["request"] == request and review["intent"] == "refund"
     assert review["used_template"] and review["decision"] in review["draft"]
+
+
+def test_missing_gift_blocks_simple_refund_and_explains_why():
+    order = load_orders()["ORD-1001"]
+    decision = decide(order, "refund", "구성품은 있는데 사은품이 없어요", date.fromisoformat(AS_OF))
+    assert decision["status"] == "ineligible"
+    assert "사은품" in decision["message"]
+    assert check_draft("ORD-1001 구성품과 사은품이 없어도 환불 접수가 가능합니다.", "ORD-1001", decision)
+    assert not check_draft("ORD-1001 " + decision["message"], "ORD-1001", decision)

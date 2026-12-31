@@ -56,8 +56,8 @@ REASONS = {
     "refund_window_expired": ("ineligible", "환불 신청 기간(배송 완료 다음 날부터 7일)이 지났습니다.", ["7일"]),
     "already_shipped": ("ineligible", "이미 발송된 주문이라 취소 대신 반품으로 진행해야 합니다.", ["반품"]),
     "custom_production_started": ("ineligible", "주문제작 상품의 제작이 시작되어 취소가 어렵습니다.", ["제작"]),
-    "components_missing": ("ineligible", "구성품이 빠진 상품은 단순 변심 환불이 어렵습니다.", ["구성품"]),
-    "components_unknown": ("needs_review", "구성품이 모두 있는지 확인이 필요합니다.", ["구성품"]),
+    "components_missing": ("ineligible", "구성품이나 함께 제공된 사은품이 빠진 경우 단순 변심 환불이 어렵습니다.", ["구성품", "사은품"]),
+    "components_unknown": ("needs_review", "구성품과 함께 받은 사은품이 모두 있는지 확인이 필요합니다.", ["구성품", "사은품"]),
     "used_condition_unknown": ("needs_review", "사용한 상품이라 상태 확인이 필요합니다.", ["상태"]),
     "delivery_unknown": ("needs_review", "배송 완료 여부를 확인해야 합니다.", ["배송"]),
     "exchange_needs_stock": ("needs_review", "교환은 동일 옵션 재고 확인이 필요합니다.", ["재고"]),
@@ -65,39 +65,65 @@ REASONS = {
 }
 
 
-# 구성품에 이어지는 서술어만 본다. "구성품은 다 있고 흠집은 없다"는 보유다.
+# "구성품과 사은품"은 같은 서술어를 공유하고, "구성품은 있고 사은품은 없다"는 각각 판단한다.
+ITEMS = re.compile(r"(?:구성품|사은품)(?:(?:과|와|이랑|랑|하고|및|,|/|·)(?:구성품|사은품))?")
 COMPLETE = re.compile(
-    r"구성품[은는이가을를도]?(?:빠짐없이|하나도빠짐없이|누락없이)?(?:모두|전부|다|전량)?"
+    r"[은는이가을를도만]?(?:빠짐없이|하나도빠짐없이|누락없이)?(?:모두|전부|다|전량)?"
     r"(?:있(?:어|습니다|다|고|는데|음|네요)|(?:보관|보유|보존)(?:중|하고있|했습니다|해뒀|해놨|해두었)|갖고있|그대로있)"
 )
 MISSING = re.compile(
-    r"구성품[은는이가을를도]?(?:중에서|중에|중)?(?:모두|전부|다|일부|한개|하나|몇개|하나도)?[은는이가을를도]?"
+    r"[은는이가을를도만]?(?:중에서|중에|중)?(?:모두|전부|다|일부|한개|하나|몇개|하나도)?[은는이가을를도]?"
     r"(?:없|분실|잃어|잃었|버렸|빠졌|빠져|누락(?!없이)|안들어|안보|있(?:지[는도]?|진)않|있는(?:건|것은)?아니)"
 )
 UNCERTAIN = re.compile(
     r"처음부터|받았을때|받을때|왔을때|배송당시|안왔|빠져서?왔|누락된채|안들어있었|누락돼왔|누락되어왔|"
     r"아마|같아|같습|모르|몰라|있어보|있다고|있다던|있는것같|있긴|있는데요\?|있어\?|"
-    r"있는지|있어야|있으면|있을|없으면|없어도|없을|없어서왔|없었던|없었는데받|없나요|있나요|있어요\?|없어요\?|분실하지않|잃어버리지않|없는지|없다면|보관여부"
+    r"있는지|있어야|있으면|있을|없으면|없어도|없을|없어서왔|없었던|없었는데받|없나요|있나요|있어요\?|없어요\?|"
+    r"분실하지않|잃어버리지않|없는지|없다면|보관여부"
 )
 
 
-def component_status(request: str) -> Literal["complete", "missing", "unknown"]:
-    """배송 시 누락, 추측, 서로 모순되는 진술은 상담원이 확인한다."""
-    text = re.sub(r"\s+", "", request)
-    present = COMPLETE.search(text)
-    missing = MISSING.search(text)
-    if UNCERTAIN.search(text) or (missing and "받았는데" in text):
-        return "unknown"
-    if present and not missing:
-        # 앞에서 보유라고 말한 뒤 일부 구성품의 분실을 언급할 수도 있다.
-        remainder = text[present.end():]
-        if re.search(r"분실|잃어|버렸|빠졌|빠져|누락|없어졌|(?:하나|일부|한개)[는가]?없|만없|진않|지않", remainder):
+ItemStatus = Literal["complete", "missing", "unknown"]
+
+
+def _item_status(clause: str) -> ItemStatus:
+    present = COMPLETE.match(clause)
+    if present:
+        # "다 있어요. 그런데 하나를 잃어버렸어요" 같은 모순은 확인한다.
+        if re.search(r"분실|잃어|버렸|빠졌|빠져|누락|없어졌|(?:하나|일부|한개)[는가]?없|만없|진않|지않", clause[present.end():]):
             return "unknown"
         return "complete"
-    if missing and not present:
-        if re.search(r"(?:다|모두|전부)있|다시찾", text[missing.end():]):
+    missing = MISSING.match(clause)
+    if missing:
+        if re.search(r"(?:다|모두|전부)있|다시찾", clause[missing.end():]):
             return "unknown"
         return "missing"
+    return "unknown"
+
+
+def component_status(request: str) -> ItemStatus:
+    """구성품과 언급된 사은품의 보유 여부를 따로 확인한다."""
+    text = re.sub(r"\s+", "", request)
+    if UNCERTAIN.search(text):
+        return "unknown"
+
+    items = list(ITEMS.finditer(text))
+    states: dict[str, set[ItemStatus]] = {}
+    for index, item in enumerate(items):
+        end = items[index + 1].start() if index + 1 < len(items) else len(text)
+        status = _item_status(text[item.end():end])
+        for name in ("구성품", "사은품"):
+            if name in item.group():
+                states.setdefault(name, set()).add(status)
+
+    # 동일 품목에 상반된 진술이 있거나 배송 당시 누락일 수 있으면 상담원이 판단한다.
+    if any(len(values) > 1 for values in states.values()):
+        return "unknown"
+    if {"missing"} in states.values():
+        return "unknown" if "받았는데" in text else "missing"
+    # 사은품만 있다고 해서 구성품까지 있다고 추정하지 않는다.
+    if "구성품" in states and all(values == {"complete"} for values in states.values()):
+        return "complete"
     return "unknown"
 
 
