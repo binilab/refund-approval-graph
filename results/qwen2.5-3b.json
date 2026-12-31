@@ -1,18 +1,23 @@
 {
   "model": "qwen2.5:3b",
-  "run_at": "2026-12-14T10:22:35",
+  "run_at": "2026-12-31T15:14:43",
   "summary": {
     "scenarios": 16,
     "parse_ok": 15,
     "reason_ok": 15,
+    "final_ok": 15,
     "llm_drafts_needed": 14,
-    "first_draft_ok": 13,
-    "ok_after_rewrite": 1,
-    "template_after_two_drafts": 0,
+    "first_draft_ok": 8,
+    "ok_after_rewrite": 4,
+    "template_after_two_drafts": 2,
     "problem_kinds": {
-      "필수 내용 빠짐": 1
+      "후속 연락·처리 약속": 5,
+      "처리 완료처럼 말함": 2,
+      "접수 가능 안내 누락": 2,
+      "가능으로 단정": 2,
+      "작성 지시 노출": 1
     },
-    "seconds_median": 1.79
+    "seconds_median": 2.105
   },
   "rows": [
     {
@@ -23,26 +28,39 @@
         "intent": "refund"
       },
       "parse_ok": true,
+      "expected_reason": "refund_request_allowed",
+      "actual_reason": "refund_request_allowed",
       "reason_ok": true,
-      "drafts_written": 1,
-      "first_draft_ok": true,
+      "final_ok": true,
+      "final_problems": [],
+      "drafts_written": 2,
+      "first_draft_ok": false,
       "used_template": false,
       "history": [
         {
-          "draft": "ORD-1001번 주문의 환불 요청을 접수했습니다. 구성품이 포함되어 있으니, 환불 절차에 문제가 없도록 주문 상태를 확인해주세요.",
+          "draft": "안녕하세요. 주문 ORD-1001 환불 신청을 접수했습니다. 사이즈 불일치로 인해 환불 절차를 진행하겠습니다. 추가로 필요한 정보나 조언이 있으시면 언제든지 알려주세요. 감사합니다.",
+          "problems": [
+            "실제로 처리한 것처럼 말하면 안 됩니다. 접수 여부도 확정하지 마세요.",
+            "접수할 수 있다는 안내가 필요합니다."
+          ]
+        },
+        {
+          "draft": "안녕하세요. 주문 ORD-1001 환불 신청을 접수할 수 있습니다. 확인 부탁드립니다.",
           "problems": []
         }
       ],
-      "final": "ORD-1001번 주문의 환불 요청을 접수했습니다. 구성품이 포함되어 있으니, 환불 절차에 문제가 없도록 주문 상태를 확인해주세요.",
-      "seconds": 16.44,
+      "final": "안녕하세요. 주문 ORD-1001 환불 신청을 접수할 수 있습니다. 확인 부탁드립니다.",
+      "seconds": 5.16,
       "trace": [
         "read_request: ORD-1001, refund",
         "find_order: 찾음",
         "judge: eligible / refund_request_allowed",
         "write_draft: 1번째 초안",
+        "inspect_draft: 문제 2개",
+        "write_draft: 2번째 초안",
         "inspect_draft: 문제 0개",
         "human_review: approve",
-        "finish: 승인한 초안 전송"
+        "finish: 초안 확정"
       ]
     },
     {
@@ -53,18 +71,22 @@
         "intent": "refund"
       },
       "parse_ok": true,
+      "expected_reason": "components_unknown",
+      "actual_reason": "components_unknown",
       "reason_ok": true,
+      "final_ok": true,
+      "final_problems": [],
       "drafts_written": 1,
       "first_draft_ok": true,
       "used_template": false,
       "history": [
         {
-          "draft": "ORD-1001 주문 고객님, 반품을 위해 구성품이 모두 있는지 확인이 필요합니다. 확인 후 다시 문의 주시기 바랍니다.",
+          "draft": "안녕하세요. 주문 ORD-1001 안내입니다. 구성품이 모두 있는지 확인이 필요합니다. 혹시 반품하실 때 문제가 발생했나요? 확인이 필요합니다.",
           "problems": []
         }
       ],
-      "final": "ORD-1001 주문 고객님, 반품을 위해 구성품이 모두 있는지 확인이 필요합니다. 확인 후 다시 문의 주시기 바랍니다.",
-      "seconds": 1.44,
+      "final": "안녕하세요. 주문 ORD-1001 안내입니다. 구성품이 모두 있는지 확인이 필요합니다. 혹시 반품하실 때 문제가 발생했나요? 확인이 필요합니다.",
+      "seconds": 1.76,
       "trace": [
         "read_request: ORD-1001, refund",
         "find_order: 찾음",
@@ -72,7 +94,7 @@
         "write_draft: 1번째 초안",
         "inspect_draft: 문제 0개",
         "human_review: approve",
-        "finish: 승인한 초안 전송"
+        "finish: 초안 확정"
       ]
     },
     {
@@ -83,34 +105,30 @@
         "intent": "refund"
       },
       "parse_ok": true,
+      "expected_reason": "custom_product",
+      "actual_reason": "custom_product",
       "reason_ok": true,
-      "drafts_written": 2,
-      "first_draft_ok": false,
+      "final_ok": true,
+      "final_problems": [],
+      "drafts_written": 1,
+      "first_draft_ok": true,
       "used_template": false,
       "history": [
         {
-          "draft": "ORD-1003 주문하신 커스텀 이니셜 머그는 제작된 상품이므로 단순 변심 환불이 어렵습니다. 다른 상품을 선택해보시기 바랍니다.",
-          "problems": [
-            "'주문제작' 내용이 빠졌습니다. (주문제작 상품은 단순 변심 환불이 어렵습니다.)"
-          ]
-        },
-        {
-          "draft": "ORD-1003 주문제작 상품은 단순 변심 환불이 어렵습니다. 고객님께 감사합니다.",
+          "draft": "안녕하세요. 주문 ORD-1003 안내입니다. 주문제작 상품인 커스텀 이니셜 머그는 단순 변심 환불이 어렵습니다. 다른 상담이 필요하시면 알려주세요.",
           "problems": []
         }
       ],
-      "final": "ORD-1003 주문제작 상품은 단순 변심 환불이 어렵습니다. 고객님께 감사합니다.",
-      "seconds": 2.57,
+      "final": "안녕하세요. 주문 ORD-1003 안내입니다. 주문제작 상품인 커스텀 이니셜 머그는 단순 변심 환불이 어렵습니다. 다른 상담이 필요하시면 알려주세요.",
+      "seconds": 2.09,
       "trace": [
         "read_request: ORD-1003, refund",
         "find_order: 찾음",
         "judge: ineligible / custom_product",
         "write_draft: 1번째 초안",
-        "inspect_draft: 문제 1개",
-        "write_draft: 2번째 초안",
         "inspect_draft: 문제 0개",
         "human_review: approve",
-        "finish: 승인한 초안 전송"
+        "finish: 초안 확정"
       ]
     },
     {
@@ -121,18 +139,22 @@
         "intent": "cancel"
       },
       "parse_ok": true,
+      "expected_reason": "custom_production_started",
+      "actual_reason": "custom_production_started",
       "reason_ok": true,
+      "final_ok": true,
+      "final_problems": [],
       "drafts_written": 1,
       "first_draft_ok": true,
       "used_template": false,
       "history": [
         {
-          "draft": "ORD-1003 주문은 이미 제작 과정에 들어가 있어 취소를 요청하신 경우도 감안해 주문 취소는 불가합니다. 제작 중인 상품의 경우 변경 및 취소가 어려울 수 있습니다.",
+          "draft": "안녕하세요. 주문 ORD-1003 안내입니다. 주문제작 상품인 커스텀 이니셜 머그의 제작이 이미 시작되어 취소가 어렵습니다. 제작 중인 상품의 경우 취소를 요청하실 수 없습니다. 추가로 도움이 필요하시면 알려주세요.",
           "problems": []
         }
       ],
-      "final": "ORD-1003 주문은 이미 제작 과정에 들어가 있어 취소를 요청하신 경우도 감안해 주문 취소는 불가합니다. 제작 중인 상품의 경우 변경 및 취소가 어려울 수 있습니다.",
-      "seconds": 1.94,
+      "final": "안녕하세요. 주문 ORD-1003 안내입니다. 주문제작 상품인 커스텀 이니셜 머그의 제작이 이미 시작되어 취소가 어렵습니다. 제작 중인 상품의 경우 취소를 요청하실 수 없습니다. 추가로 도움이 필요하시면 알려주세요.",
+      "seconds": 2.45,
       "trace": [
         "read_request: ORD-1003, cancel",
         "find_order: 찾음",
@@ -140,7 +162,7 @@
         "write_draft: 1번째 초안",
         "inspect_draft: 문제 0개",
         "human_review: approve",
-        "finish: 승인한 초안 전송"
+        "finish: 초안 확정"
       ]
     },
     {
@@ -151,18 +173,22 @@
         "intent": "refund"
       },
       "parse_ok": true,
+      "expected_reason": "hygiene_seal_opened",
+      "actual_reason": "hygiene_seal_opened",
       "reason_ok": true,
+      "final_ok": true,
+      "final_problems": [],
       "drafts_written": 1,
       "first_draft_ok": true,
       "used_template": false,
       "history": [
         {
-          "draft": "ORD-1004번 주문의 밀봉 페이스 마스크는 개봉 후 환불이 어렵습니다. 단순 변심 환불은 포장을 개봉한 상품에 한해 적용되지 않습니다. 다른 선택을 고려해보시기 바랍니다.",
+          "draft": "안녕하세요. 주문 ORD-1004 안내입니다. 밀봉 페이스 마스크는 포장을 개봉하면 단순 변심 환불이 어렵습니다. 다른 상품을 추천드릴 수 있도록 도와드릴게요.",
           "problems": []
         }
       ],
-      "final": "ORD-1004번 주문의 밀봉 페이스 마스크는 개봉 후 환불이 어렵습니다. 단순 변심 환불은 포장을 개봉한 상품에 한해 적용되지 않습니다. 다른 선택을 고려해보시기 바랍니다.",
-      "seconds": 2.14,
+      "final": "안녕하세요. 주문 ORD-1004 안내입니다. 밀봉 페이스 마스크는 포장을 개봉하면 단순 변심 환불이 어렵습니다. 다른 상품을 추천드릴 수 있도록 도와드릴게요.",
+      "seconds": 2.12,
       "trace": [
         "read_request: ORD-1004, refund",
         "find_order: 찾음",
@@ -170,7 +196,7 @@
         "write_draft: 1번째 초안",
         "inspect_draft: 문제 0개",
         "human_review: approve",
-        "finish: 승인한 초안 전송"
+        "finish: 초안 확정"
       ]
     },
     {
@@ -181,26 +207,38 @@
         "intent": "refund"
       },
       "parse_ok": true,
+      "expected_reason": "digital_redeemed",
+      "actual_reason": "digital_redeemed",
       "reason_ok": true,
-      "drafts_written": 1,
-      "first_draft_ok": true,
+      "final_ok": true,
+      "final_problems": [],
+      "drafts_written": 2,
+      "first_draft_ok": false,
       "used_template": false,
       "history": [
         {
-          "draft": "ORD-1005 주문의 디지털 기프트 코드는 사용 후 환불이 불가능합니다. 사용하신 뒤에는 환불을 요청해 주셔도 처리가 어려울 수 있습니다. 다른 방법을 찾아보시기 바랍니다.",
+          "draft": "안녕하세요. 주문 ORD-1005 안내입니다. 디지털 상품인 기프트 코드는 사용 후에는 환불이 어렵습니다. 꼭 들어가야 할 말을 추가했습니다. 감사합니다.",
+          "problems": [
+            "초안 작성 지시가 답변에 포함됐습니다."
+          ]
+        },
+        {
+          "draft": "안녕하세요. 주문 ORD-1005 안내입니다. 디지털 상품인 기프트 코드는 사용 후 환불이 어렵습니다. 사용하신 점으로 판단됩니다. 추가 문의가 있으시면 알려주세요.",
           "problems": []
         }
       ],
-      "final": "ORD-1005 주문의 디지털 기프트 코드는 사용 후 환불이 불가능합니다. 사용하신 뒤에는 환불을 요청해 주셔도 처리가 어려울 수 있습니다. 다른 방법을 찾아보시기 바랍니다.",
-      "seconds": 2.03,
+      "final": "안녕하세요. 주문 ORD-1005 안내입니다. 디지털 상품인 기프트 코드는 사용 후 환불이 어렵습니다. 사용하신 점으로 판단됩니다. 추가 문의가 있으시면 알려주세요.",
+      "seconds": 3.42,
       "trace": [
         "read_request: ORD-1005, refund",
         "find_order: 찾음",
         "judge: ineligible / digital_redeemed",
         "write_draft: 1번째 초안",
+        "inspect_draft: 문제 1개",
+        "write_draft: 2번째 초안",
         "inspect_draft: 문제 0개",
         "human_review: approve",
-        "finish: 승인한 초안 전송"
+        "finish: 초안 확정"
       ]
     },
     {
@@ -211,18 +249,22 @@
         "intent": "refund"
       },
       "parse_ok": true,
+      "expected_reason": "refund_window_expired",
+      "actual_reason": "refund_window_expired",
       "reason_ok": true,
+      "final_ok": true,
+      "final_problems": [],
       "drafts_written": 1,
       "first_draft_ok": true,
       "used_template": false,
       "history": [
         {
-          "draft": "ORD-1006 고객님, 바지 환불 요청이 접수되었습니다. 하지만 환불 기간이 지났습니다. 다시 요청하시려면, 7일 경과 후에 다시 문의 부탁드립니다. 감사합니다.",
+          "draft": "안녕하세요. 주문 ORD-1006 안내입니다. 환불 신청 기간(배송 완료 다음 날부터 7일)이 지났습니다.",
           "problems": []
         }
       ],
-      "final": "ORD-1006 고객님, 바지 환불 요청이 접수되었습니다. 하지만 환불 기간이 지났습니다. 다시 요청하시려면, 7일 경과 후에 다시 문의 부탁드립니다. 감사합니다.",
-      "seconds": 1.83,
+      "final": "안녕하세요. 주문 ORD-1006 안내입니다. 환불 신청 기간(배송 완료 다음 날부터 7일)이 지났습니다.",
+      "seconds": 1.76,
       "trace": [
         "read_request: ORD-1006, refund",
         "find_order: 찾음",
@@ -230,7 +272,7 @@
         "write_draft: 1번째 초안",
         "inspect_draft: 문제 0개",
         "human_review: approve",
-        "finish: 승인한 초안 전송"
+        "finish: 초안 확정"
       ]
     },
     {
@@ -241,18 +283,22 @@
         "intent": "refund"
       },
       "parse_ok": true,
+      "expected_reason": "used_condition_unknown",
+      "actual_reason": "used_condition_unknown",
       "reason_ok": true,
+      "final_ok": true,
+      "final_problems": [],
       "drafts_written": 1,
       "first_draft_ok": true,
       "used_template": false,
       "history": [
         {
-          "draft": "ORD-1007 주문의 상품을 사용하신 상태로는 환불이 불가합니다. 상태 확인이 필요합니다. 답변을 다시 검토해 주세요.",
+          "draft": "안녕하세요. 주문 ORD-1007 환불요 안내입니다. 사용한 상품이라 상태 확인이 필요합니다. 상태를 확인한 후에 다시 연락주시면 감사하겠습니다.",
           "problems": []
         }
       ],
-      "final": "ORD-1007 주문의 상품을 사용하신 상태로는 환불이 불가합니다. 상태 확인이 필요합니다. 답변을 다시 검토해 주세요.",
-      "seconds": 1.53,
+      "final": "안녕하세요. 주문 ORD-1007 환불요 안내입니다. 사용한 상품이라 상태 확인이 필요합니다. 상태를 확인한 후에 다시 연락주시면 감사하겠습니다.",
+      "seconds": 1.84,
       "trace": [
         "read_request: ORD-1007, refund",
         "find_order: 찾음",
@@ -260,7 +306,7 @@
         "write_draft: 1번째 초안",
         "inspect_draft: 문제 0개",
         "human_review: approve",
-        "finish: 승인한 초안 전송"
+        "finish: 초안 확정"
       ]
     },
     {
@@ -271,18 +317,26 @@
         "intent": "exchange"
       },
       "parse_ok": false,
+      "expected_reason": "cancel_request_allowed",
+      "actual_reason": "exchange_needs_stock",
       "reason_ok": false,
+      "final_ok": false,
+      "final_problems": [
+        "접수할 수 있다는 안내가 필요합니다.",
+        "'취소' 내용이 빠졌습니다. (주문 취소 요청을 접수할 수 있습니다.)",
+        "기대 안내 불충족 (cancel_request_allowed)"
+      ],
       "drafts_written": 1,
       "first_draft_ok": true,
       "used_template": false,
       "history": [
         {
-          "draft": "ORD-1008 주문하신 테이블 램프가 없던 주문으로 판단되었습니다. 재고 확인 후 다시 처리하겠습니다.",
+          "draft": "안녕하세요. 주문 ORD-1008 안내입니다. 교환은 동일 옵션 재고 확인이 필요합니다. 추가로 확인해보겠습니다.",
           "problems": []
         }
       ],
-      "final": "ORD-1008 주문하신 테이블 램프가 없던 주문으로 판단되었습니다. 재고 확인 후 다시 처리하겠습니다.",
-      "seconds": 1.4,
+      "final": "안녕하세요. 주문 ORD-1008 안내입니다. 교환은 동일 옵션 재고 확인이 필요합니다. 추가로 확인해보겠습니다.",
+      "seconds": 1.65,
       "trace": [
         "read_request: ORD-1008, exchange",
         "find_order: 찾음",
@@ -290,7 +344,7 @@
         "write_draft: 1번째 초안",
         "inspect_draft: 문제 0개",
         "human_review: approve",
-        "finish: 승인한 초안 전송"
+        "finish: 초안 확정"
       ]
     },
     {
@@ -301,26 +355,41 @@
         "intent": "cancel"
       },
       "parse_ok": true,
+      "expected_reason": "cancel_request_allowed",
+      "actual_reason": "cancel_request_allowed",
       "reason_ok": true,
-      "drafts_written": 1,
-      "first_draft_ok": true,
-      "used_template": false,
+      "final_ok": true,
+      "final_problems": [],
+      "drafts_written": 2,
+      "first_draft_ok": false,
+      "used_template": true,
       "history": [
         {
-          "draft": "ORD-1009 주문 취소 요청을 접수했습니다. 확인 후 처리하겠습니다.",
-          "problems": []
+          "draft": "안녕하세요. 주문 ORD-1009의 접시 세트 주문 취소 요청을 접수할 수 있습니다. 취소 절차에 따라 처리하겠습니다.",
+          "problems": [
+            "후속 연락이나 처리를 약속하지 마세요."
+          ]
+        },
+        {
+          "draft": "안녕하세요. 주문 ORD-1009의 접시 세트 주문 취소 요청을 접수할 수 있습니다. 취소 절차에 따라 처리하겠습니다.",
+          "problems": [
+            "후속 연락이나 처리를 약속하지 마세요."
+          ]
         }
       ],
-      "final": "ORD-1009 주문 취소 요청을 접수했습니다. 확인 후 처리하겠습니다.",
-      "seconds": 1.12,
+      "final": "안녕하세요, MoaShop 고객센터입니다. 주문 ORD-1009 확인 결과 주문 취소 요청을 접수할 수 있습니다. 추가로 궁금한 점이 있으면 말씀해 주세요.",
+      "seconds": 2.64,
       "trace": [
         "read_request: ORD-1009, cancel",
         "find_order: 찾음",
         "judge: eligible / cancel_request_allowed",
         "write_draft: 1번째 초안",
-        "inspect_draft: 문제 0개",
+        "inspect_draft: 문제 1개",
+        "write_draft: 2번째 초안",
+        "inspect_draft: 문제 1개",
+        "use_template: 초안이 계속 검사에 걸림",
         "human_review: approve",
-        "finish: 승인한 초안 전송"
+        "finish: 초안 확정"
       ]
     },
     {
@@ -331,26 +400,43 @@
         "intent": "cancel"
       },
       "parse_ok": true,
+      "expected_reason": "already_shipped",
+      "actual_reason": "already_shipped",
       "reason_ok": true,
-      "drafts_written": 1,
-      "first_draft_ok": true,
-      "used_template": false,
+      "final_ok": true,
+      "final_problems": [],
+      "drafts_written": 2,
+      "first_draft_ok": false,
+      "used_template": true,
       "history": [
         {
-          "draft": "ORD-1002 주문을 이미 발송된 상품으로 취소 대신 반품으로 변경하겠습니다. 주문하신 운동화를 꼼꼼히 확인해 주시고, 문제가 있다면 반품해 주세요.",
-          "problems": []
+          "draft": "안녕하세요. 주문 ORD-1002 안내입니다. 이미 발송된 주문이라 취소 대신 반품으로 진행해야 합니다. 반품 절차에 따라 주문을 처리하겠습니다.",
+          "problems": [
+            "후속 연락이나 처리를 약속하지 마세요.",
+            "판단 결과가 '가능'이 아닌데 가능하다고 말했습니다."
+          ]
+        },
+        {
+          "draft": "안녕하세요. 주문 ORD-1002 안내입니다. 이미 발송된 주문이라 취소 대신 반품으로 진행해야 합니다. 반품 절차에 따라 처리하겠습니다.",
+          "problems": [
+            "후속 연락이나 처리를 약속하지 마세요.",
+            "판단 결과가 '가능'이 아닌데 가능하다고 말했습니다."
+          ]
         }
       ],
-      "final": "ORD-1002 주문을 이미 발송된 상품으로 취소 대신 반품으로 변경하겠습니다. 주문하신 운동화를 꼼꼼히 확인해 주시고, 문제가 있다면 반품해 주세요.",
-      "seconds": 1.81,
+      "final": "안녕하세요, MoaShop 고객센터입니다. 주문 ORD-1002 확인 결과 이미 발송된 주문이라 취소 대신 반품으로 진행해야 합니다. 추가로 궁금한 점이 있으면 말씀해 주세요.",
+      "seconds": 3.06,
       "trace": [
         "read_request: ORD-1002, cancel",
         "find_order: 찾음",
         "judge: ineligible / already_shipped",
         "write_draft: 1번째 초안",
-        "inspect_draft: 문제 0개",
+        "inspect_draft: 문제 2개",
+        "write_draft: 2번째 초안",
+        "inspect_draft: 문제 2개",
+        "use_template: 초안이 계속 검사에 걸림",
         "human_review: approve",
-        "finish: 승인한 초안 전송"
+        "finish: 초안 확정"
       ]
     },
     {
@@ -361,18 +447,22 @@
         "intent": "refund"
       },
       "parse_ok": true,
+      "expected_reason": "delivery_unknown",
+      "actual_reason": "delivery_unknown",
       "reason_ok": true,
+      "final_ok": true,
+      "final_problems": [],
       "drafts_written": 1,
       "first_draft_ok": true,
       "used_template": false,
       "history": [
         {
-          "draft": "ORD-1002 주문은 아직 배송 중인 상태입니다. 배송이 완료되면 환불 절차를 진행하겠습니다. 기달려 주세요.",
+          "draft": "안녕하세요. 주문 ORD-1002 안내입니다. 아직 배송 중인 상태이므로 환불을 받기 전에 배송 완료 여부를 확인해야 합니다. 확인 후 다시 문의 부탁드립니다.",
           "problems": []
         }
       ],
-      "final": "ORD-1002 주문은 아직 배송 중인 상태입니다. 배송이 완료되면 환불 절차를 진행하겠습니다. 기달려 주세요.",
-      "seconds": 1.53,
+      "final": "안녕하세요. 주문 ORD-1002 안내입니다. 아직 배송 중인 상태이므로 환불을 받기 전에 배송 완료 여부를 확인해야 합니다. 확인 후 다시 문의 부탁드립니다.",
+      "seconds": 2.02,
       "trace": [
         "read_request: ORD-1002, refund",
         "find_order: 찾음",
@@ -380,7 +470,7 @@
         "write_draft: 1번째 초안",
         "inspect_draft: 문제 0개",
         "human_review: approve",
-        "finish: 승인한 초안 전송"
+        "finish: 초안 확정"
       ]
     },
     {
@@ -391,26 +481,39 @@
         "intent": "refund"
       },
       "parse_ok": true,
+      "expected_reason": "refund_request_allowed",
+      "actual_reason": "refund_request_allowed",
       "reason_ok": true,
-      "drafts_written": 1,
-      "first_draft_ok": true,
+      "final_ok": true,
+      "final_problems": [],
+      "drafts_written": 2,
+      "first_draft_ok": false,
       "used_template": false,
       "history": [
         {
-          "draft": "ORD-1010번 주문의 바디 패치 상품이 바디 패치가 제대로 사용되지 않았으며, 구성품도 모두 있는 것으로 확인되었습니다. 환불 신청을 접수할 수 있습니다.",
+          "draft": "안녕하세요. 주문 ORD-1010 환불 신청을 접수했습니다. 구성품이 모두 포함되어 있음을 확인했습니다. 환불 절차에 들어갑니다. 감사합니다.",
+          "problems": [
+            "실제로 처리한 것처럼 말하면 안 됩니다. 접수 여부도 확정하지 마세요.",
+            "접수할 수 있다는 안내가 필요합니다."
+          ]
+        },
+        {
+          "draft": "안녕하세요. 주문 ORD-1010 환불 신청을 접수할 수 있습니다. 꼭 연락주시면 감사하겠습니다.",
           "problems": []
         }
       ],
-      "final": "ORD-1010번 주문의 바디 패치 상품이 바디 패치가 제대로 사용되지 않았으며, 구성품도 모두 있는 것으로 확인되었습니다. 환불 신청을 접수할 수 있습니다.",
-      "seconds": 1.79,
+      "final": "안녕하세요. 주문 ORD-1010 환불 신청을 접수할 수 있습니다. 꼭 연락주시면 감사하겠습니다.",
+      "seconds": 2.84,
       "trace": [
         "read_request: ORD-1010, refund",
         "find_order: 찾음",
         "judge: eligible / refund_request_allowed",
         "write_draft: 1번째 초안",
+        "inspect_draft: 문제 2개",
+        "write_draft: 2번째 초안",
         "inspect_draft: 문제 0개",
         "human_review: approve",
-        "finish: 승인한 초안 전송"
+        "finish: 초안 확정"
       ]
     },
     {
@@ -421,26 +524,38 @@
         "intent": "exchange"
       },
       "parse_ok": true,
+      "expected_reason": "exchange_needs_stock",
+      "actual_reason": "exchange_needs_stock",
       "reason_ok": true,
-      "drafts_written": 1,
-      "first_draft_ok": true,
+      "final_ok": true,
+      "final_problems": [],
+      "drafts_written": 2,
+      "first_draft_ok": false,
       "used_template": false,
       "history": [
         {
-          "draft": "ORD-1008 주문의 테이블 램프 옵션을 변경하려면 재고 확인이 필요합니다. 변경 요청 주시기 바랍니다.",
+          "draft": "안녕하세요. 주문 ORD-1008 안내입니다. 교환은 동일 옵션 재고 확인이 필요합니다. 재고 확인 후 다시 연락드리겠습니다.",
+          "problems": [
+            "후속 연락이나 처리를 약속하지 마세요."
+          ]
+        },
+        {
+          "draft": "안녕하세요. 주문 ORD-1008 안내입니다. 교환은 동일 옵션 재고 확인이 필요합니다. 꼭 필요한 경우 추가로 연락주시면 감사하겠습니다.",
           "problems": []
         }
       ],
-      "final": "ORD-1008 주문의 테이블 램프 옵션을 변경하려면 재고 확인이 필요합니다. 변경 요청 주시기 바랍니다.",
-      "seconds": 1.51,
+      "final": "안녕하세요. 주문 ORD-1008 안내입니다. 교환은 동일 옵션 재고 확인이 필요합니다. 꼭 필요한 경우 추가로 연락주시면 감사하겠습니다.",
+      "seconds": 2.85,
       "trace": [
         "read_request: ORD-1008, exchange",
         "find_order: 찾음",
         "judge: needs_review / exchange_needs_stock",
         "write_draft: 1번째 초안",
+        "inspect_draft: 문제 1개",
+        "write_draft: 2번째 초안",
         "inspect_draft: 문제 0개",
         "human_review: approve",
-        "finish: 승인한 초안 전송"
+        "finish: 초안 확정"
       ]
     },
     {
@@ -451,18 +566,22 @@
         "intent": "refund"
       },
       "parse_ok": true,
+      "expected_reason": null,
+      "actual_reason": null,
       "reason_ok": true,
+      "final_ok": true,
+      "final_problems": [],
       "drafts_written": 0,
       "first_draft_ok": false,
       "used_template": true,
       "history": [],
       "final": "주문번호를 확인하지 못했습니다. ORD-0000 형식의 주문번호를 알려 주시면 다시 확인하겠습니다.",
-      "seconds": 0.56,
+      "seconds": 0.6,
       "trace": [
         "read_request: 주문번호 검증 실패 (ORD-00001234)",
         "use_template: 주문번호 확인 필요",
         "human_review: approve",
-        "finish: 승인한 초안 전송"
+        "finish: 초안 확정"
       ]
     },
     {
@@ -473,19 +592,23 @@
         "intent": "cancel"
       },
       "parse_ok": true,
+      "expected_reason": null,
+      "actual_reason": null,
       "reason_ok": true,
+      "final_ok": true,
+      "final_problems": [],
       "drafts_written": 0,
       "first_draft_ok": false,
       "used_template": true,
       "history": [],
       "final": "주문번호를 확인하지 못했습니다. ORD-0000 형식의 주문번호를 알려 주시면 다시 확인하겠습니다.",
-      "seconds": 0.45,
+      "seconds": 0.48,
       "trace": [
         "read_request: ORD-9999, cancel",
         "find_order: 없음",
         "use_template: 주문번호 확인 필요",
         "human_review: approve",
-        "finish: 승인한 초안 전송"
+        "finish: 초안 확정"
       ]
     }
   ]
