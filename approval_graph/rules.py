@@ -10,6 +10,7 @@ import csv
 import re
 from datetime import date
 from pathlib import Path
+from typing import Literal
 
 DATA_DIR = Path(__file__).resolve().parents[1] / "data"
 
@@ -55,6 +56,7 @@ REASONS = {
     "refund_window_expired": ("ineligible", "환불 신청 기간(배송 완료 다음 날부터 7일)이 지났습니다.", ["7일"]),
     "already_shipped": ("ineligible", "이미 발송된 주문이라 취소 대신 반품으로 진행해야 합니다.", ["반품"]),
     "custom_production_started": ("ineligible", "주문제작 상품의 제작이 시작되어 취소가 어렵습니다.", ["제작"]),
+    "components_missing": ("ineligible", "구성품이 빠진 상품은 단순 변심 환불이 어렵습니다.", ["구성품"]),
     "components_unknown": ("needs_review", "구성품이 모두 있는지 확인이 필요합니다.", ["구성품"]),
     "used_condition_unknown": ("needs_review", "사용한 상품이라 상태 확인이 필요합니다.", ["상태"]),
     "delivery_unknown": ("needs_review", "배송 완료 여부를 확인해야 합니다.", ["배송"]),
@@ -63,9 +65,40 @@ REASONS = {
 }
 
 
-def components_confirmed(request: str) -> bool:
-    """고객이 구성품이 모두 있다고 직접 말했는지. 애매하면 False."""
-    return bool(re.search(r"구성품.{0,12}(?:모두|다 있|있어|보존)", request))
+# 구성품에 이어지는 서술어만 본다. "구성품은 다 있고 흠집은 없다"는 보유다.
+COMPLETE = re.compile(
+    r"구성품[은는이가을를도]?(?:빠짐없이|하나도빠짐없이|누락없이)?(?:모두|전부|다|전량)?"
+    r"(?:있(?:어|습니다|다|고|는데|음|네요)|(?:보관|보유|보존)(?:중|하고있|했습니다|해뒀|해놨|해두었)|갖고있|그대로있)"
+)
+MISSING = re.compile(
+    r"구성품[은는이가을를도]?(?:중에서|중에|중)?(?:모두|전부|다|일부|한개|하나|몇개|하나도)?[은는이가을를도]?"
+    r"(?:없|분실|잃어|잃었|버렸|빠졌|빠져|누락(?!없이)|안들어|안보|있(?:지[는도]?|진)않|있는(?:건|것은)?아니)"
+)
+UNCERTAIN = re.compile(
+    r"처음부터|받았을때|받을때|왔을때|배송당시|안왔|빠져서?왔|누락된채|안들어있었|누락돼왔|누락되어왔|"
+    r"아마|같아|같습|모르|몰라|있어보|있다고|있다던|있는것같|있긴|있는데요\?|있어\?|"
+    r"있는지|있어야|있으면|있을|없으면|없어도|없을|없어서왔|없었던|없었는데받|없나요|있나요|있어요\?|없어요\?|분실하지않|잃어버리지않|없는지|없다면|보관여부"
+)
+
+
+def component_status(request: str) -> Literal["complete", "missing", "unknown"]:
+    """배송 시 누락, 추측, 서로 모순되는 진술은 상담원이 확인한다."""
+    text = re.sub(r"\s+", "", request)
+    present = COMPLETE.search(text)
+    missing = MISSING.search(text)
+    if UNCERTAIN.search(text) or (missing and "받았는데" in text):
+        return "unknown"
+    if present and not missing:
+        # 앞에서 보유라고 말한 뒤 일부 구성품의 분실을 언급할 수도 있다.
+        remainder = text[present.end():]
+        if re.search(r"분실|잃어|버렸|빠졌|빠져|누락|없어졌|(?:하나|일부|한개)[는가]?없|만없|진않|지않", remainder):
+            return "unknown"
+        return "complete"
+    if missing and not present:
+        if re.search(r"(?:다|모두|전부)있|다시찾", text[missing.end():]):
+            return "unknown"
+        return "missing"
+    return "unknown"
 
 
 def decide(order: dict, intent: str, request: str, as_of: date) -> dict:
@@ -84,10 +117,12 @@ def decide(order: dict, intent: str, request: str, as_of: date) -> dict:
             reason = "delivery_unknown"
         elif (as_of - date.fromisoformat(order["delivered_at"])).days > 7:
             reason = "refund_window_expired"
-        elif not components_confirmed(request):
-            reason = "components_unknown"
         else:
-            reason = "refund_request_allowed"
+            reason = {
+                "complete": "refund_request_allowed",
+                "missing": "components_missing",
+                "unknown": "components_unknown",
+            }[component_status(request)]
     elif intent == "cancel":
         if order["status"] in ("SHIPPED", "DELIVERED"):
             reason = "already_shipped"

@@ -2,9 +2,9 @@
 
 python run.py ask "ORD-1006 바지 환불 신청합니다"   요청을 넣으면 초안을 만들고 승인 대기
 python run.py list                                승인 대기 중인 요청 보기
-python run.py approve <번호>                       초안 그대로 보내기
-python run.py edit <번호> "고친 문구"               고쳐서 보내기
-python run.py reject <번호>                        보내지 않기
+python run.py approve <번호>                       초안 그대로 확정
+python run.py edit <번호> "고친 문구"               고쳐서 확정
+python run.py reject <번호>                        반려
 python run.py graph                               그래프 구조(Mermaid) 출력
 """
 
@@ -38,7 +38,9 @@ def show(state: dict) -> None:
     pending = state.get("__interrupt__")
     if pending:
         value = pending[0].value
-        print("\n[승인 대기] 판단:", value["decision"] or "주문을 찾지 못함")
+        print("\n[승인 대기] 원문:", value.get("request"))
+        print("요청 종류:", value.get("intent"))
+        print("판단:", value["decision"] or "주문을 찾지 못함")
         print("초안:", value["draft"])
         if value["used_template"]:
             print("(모델 초안 대신 정해 둔 문구를 썼습니다)")
@@ -85,7 +87,7 @@ def main() -> int:
                 resume["text"] = " ".join(args.args[1:])
             state = graph.invoke(Command(resume=resume), {"configurable": {"thread_id": thread}})
             print("결과:", state["outcome"])
-            print("보낸 문구:", state["final"] or "(없음)")
+            print("확정한 문구:", state["final"] or "(없음)")
     return 0
 
 

@@ -27,5 +27,5 @@ def test_ask_list_edit(monkeypatch, capsys, tmp_path):
     assert "1번째 초안이 걸린 이유: 주문번호 ORD-1006가 없습니다." in asked
 
     assert thread in command(monkeypatch, capsys, "list")
-    assert "보낸 문구: 고친 문구" in command(monkeypatch, capsys, "edit", thread, "고친 문구")
+    assert "확정한 문구: 고친 문구" in command(monkeypatch, capsys, "edit", thread, "고친 문구")
     assert thread not in command(monkeypatch, capsys, "list")

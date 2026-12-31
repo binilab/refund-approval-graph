@@ -5,6 +5,7 @@
 
 import json
 import sys
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -103,8 +104,6 @@ def test_resume_from_saved_checkpoint(tmp_path):
 
 def test_rules_match_order_data():
     orders = load_orders()
-    from datetime import date
-
     day = date.fromisoformat(AS_OF)
     assert decide(orders["ORD-1003"], "refund", "", day)["reason"] == "custom_product"
     assert decide(orders["ORD-1004"], "refund", "", day)["reason"] == "hygiene_seal_opened"
@@ -114,6 +113,81 @@ def test_rules_match_order_data():
 
 
 def test_check_draft_finds_problems():
-    decision = decide(load_orders()["ORD-1006"], "refund", "", __import__("datetime").date(2026, 10, 5))
+    decision = decide(load_orders()["ORD-1006"], "refund", "", date(2026, 10, 5))
     problems = check_draft("ORD-1001 환불 완료되었습니다.", "ORD-1006", decision)
     assert len(problems) == 4  # 주문번호 없음, 다른 주문번호, 처리 완료 표현, '7일' 빠짐
+
+
+@pytest.mark.parametrize("request_text, expected", [
+    ("구성품이 모두 없어졌는데 환불 가능해?", "components_missing"),
+    ("구성품을 모두 잃어버렸어요", "components_missing"),
+    ("구성품이 다 있지는 않아요", "components_missing"),
+    ("구성품 중 하나가 없어요", "components_missing"),
+    ("구성품 일부를 분실했어요", "components_missing"),
+    ("구성품은 모두 있어요", "refund_request_allowed"),
+    ("구성품 다 있는데 환불돼요?", "refund_request_allowed"),
+    ("구성품은 모두 있고 흠집은 없어요", "refund_request_allowed"),
+    ("구성품 빠짐없이 다 있어요", "refund_request_allowed"),
+    ("구성품은 처음부터 하나가 안 왔어요", "components_unknown"),
+    ("구성품이 빠져 왔어요", "components_unknown"),
+    ("구성품이 아마 다 있을 거예요", "components_unknown"),
+    ("구성품이 다 있어야 하나요?", "components_unknown"),
+    ("구성품은 다 있는데 케이블만 없어요", "components_unknown"),
+    ("구성품 전부 보관하지 않았어요", "components_unknown"),
+    ("구성품 누락 없이 다 있어요", "refund_request_allowed"),
+    ("구성품을 다 갖고 있진 않아요", "components_unknown"),
+    ("구성품이 빠져서 왔어요", "components_unknown"),
+    ("구성품이 안 들어 있었어요", "components_unknown"),
+    ("어제 받았는데 구성품은 모두 있어요", "refund_request_allowed"),
+    ("어제 받았는데 구성품이 없어요", "components_unknown"),
+    ("구성품 모두", "components_unknown"),
+    ("구성품은 다 있어요. 그런데 하나를 잃어버렸어요", "components_unknown"),
+    ("환불해주세요", "components_unknown"),
+])
+def test_components(request_text, expected):
+    result = decide(load_orders()["ORD-1001"], "refund", request_text, date.fromisoformat(AS_OF))
+    assert result["reason"] == expected
+
+
+@pytest.mark.parametrize("claim", [
+    "환불 요청이 접수되었습니다.", "접수했습니다.", "접수 완료", "접수가 됐어요.",
+    "접수를 마쳤습니다.", "접수한 상태입니다.", "접수가 끝났습니다.",
+    "접수된 지 7일이 지났습니다.", "접수가 정상적으로 이루어졌습니다.", "접수해 두었습니다.",
+    "환불 처리가 완료됐습니다.", "접수해 드렸습니다.", "접수하였습니다.",
+])
+def test_no_receipt_even_when_eligible(claim):
+    decision = decide(load_orders()["ORD-1001"], "refund", "구성품이 다 있어요", date.fromisoformat(AS_OF))
+    assert check_draft(f"ORD-1001 환불 신청을 접수할 수 있습니다. {claim}", "ORD-1001", decision)
+
+
+def test_unsubmitted_is_not_a_refusal():
+    decision = decide(load_orders()["ORD-1001"], "refund", "구성품이 다 있어요", date.fromisoformat(AS_OF))
+    assert not check_draft("ORD-1001 환불 가능합니다. 접수할 수 있습니다.", "ORD-1001", decision)
+    assert not check_draft("ORD-1001 아직 접수되지 않았습니다. 환불 접수가 가능합니다.", "ORD-1001", decision)
+
+
+@pytest.mark.parametrize("claim", [
+    "환불이 불가합니다.", "환불은 불가능합니다.", "환불이 안 됩니다.", "환불할 수 없습니다.",
+    "환불이 어렵습니다.", "환불 가능합니다.", "환불해 드리겠습니다.", "환불해 드릴게요.",
+])
+def test_no_conclusion_while_waiting(claim):
+    decision = decide(load_orders()["ORD-1007"], "refund", "", date.fromisoformat(AS_OF))
+    assert check_draft(f"ORD-1007 {claim} 상태 확인이 필요합니다.", "ORD-1007", decision)
+
+
+def test_review_without_a_decision():
+    decision = decide(load_orders()["ORD-1007"], "refund", "", date.fromisoformat(AS_OF))
+    assert check_draft("ORD-1007 상태 확인 후 고객님께 연락을 드리겠습니다.", "ORD-1007", decision)
+    assert not check_draft("ORD-1007 상태 확인 전에는 환불 가능 여부를 확정할 수 없습니다.", "ORD-1007", decision)
+
+
+def test_misleading_drafts_never_reach_review():
+    graph = make_graph({"order_id": "ORD-1006", "intent": "refund"}, [
+        "ORD-1006 환불 요청이 접수되었습니다. 신청 기간 7일이 지났습니다.",
+        "ORD-1006 환불 기간이 지났습니다. 7일 경과 후 다시 문의해 주세요.",
+    ])
+    request = "ORD-1006 바지 환불 신청합니다"
+    state, _ = start(graph, request)
+    review = state["__interrupt__"][0].value
+    assert review["request"] == request and review["intent"] == "refund"
+    assert review["used_template"] and review["decision"] in review["draft"]
